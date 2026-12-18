@@ -1,2 +1,5 @@
-/scripts/
+# Hide local scripts from the agent. The fetch helper is vendored by `make rh-skills`
+# and the skills invoke it from the repository root.
+/scripts/*
+!/scripts/fetch_lightwell_packages.py
 .m2/

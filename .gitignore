@@ -1,8 +1,13 @@
 .idea/*
 .vscode/*
+# Vendored by `make gh-skills` and `make rh-skills` (`make skills` runs both)
 .cursor/skills/
 
 target/
 .m2/*
 !.m2/settings.xml
+
+# Local only. `scripts/_creds.sh` is loaded by direnv.
+# `scripts/fetch_lightwell_packages.py` is vendored by `make rh-skills`.
 /scripts/
+/scripts/fetch_lightwell_packages.py

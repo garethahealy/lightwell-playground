@@ -1,28 +1,41 @@
-SHELL := /bin/bash
-
-LIGHTWELL_SKILLS_REPO ?= https://github.com/garethahealy/lightwell-skills.git
-LIGHTWELL_SKILLS_REF ?= main
 SKILLS_DIR := .cursor/skills
-SKILLS_SRC := plugins/lightwell/skills
+VENDOR_SKILLS := ./make/vendor-skills.sh
 
-.PHONY: help skills
+GH_SKILLS_REPO ?= https://github.com/garethahealy/lightwell-skills.git
+GH_SKILLS_REF ?= main
+GH_SKILLS_SRC := plugins/lightwell/skills
+
+RH_SKILLS_REPO ?= https://github.com/lightwell-experience/lightwell-skills.git
+RH_SKILLS_REF ?= main
+RH_SKILLS_SRC := .claude/skills
+RH_SKILLS_MANIFEST := $(SKILLS_DIR)/.rh-skills-manifest
+RH_FETCH_SCRIPT := scripts/fetch_lightwell_packages.py
+
+.PHONY: help skills gh-skills rh-skills
+.NOTPARALLEL: skills
 
 help:
 	@echo "Targets:"
-	@echo "  skills  Remove $(SKILLS_DIR) and clone a fresh copy from lightwell-skills"
+	@echo "  skills     Vendor gh-skills and rh-skills into $(SKILLS_DIR)"
+	@echo "  gh-skills  Vendor garethahealy/lightwell-skills into $(SKILLS_DIR)"
+	@echo "  rh-skills  Vendor lightwell-experience skills into $(SKILLS_DIR) and $(RH_FETCH_SCRIPT)"
 
-# Wipe project skills and copy a fresh checkout of lightwell-skills.
-skills:
-	@set -euo pipefail; \
-	rm -rf "$(SKILLS_DIR)"; \
-	tmpdir=$$(mktemp -d); \
-	trap 'rm -rf "$$tmpdir"' EXIT; \
-	git clone --depth 1 --branch "$(LIGHTWELL_SKILLS_REF)" "$(LIGHTWELL_SKILLS_REPO)" "$$tmpdir"; \
-	src="$$tmpdir/$(SKILLS_SRC)"; \
-	if [ ! -d "$$src" ]; then \
-		echo "clone missing $$src" >&2; \
-		exit 1; \
-	fi; \
-	mkdir -p "$(SKILLS_DIR)"; \
-	cp -a "$$src/." "$(SKILLS_DIR)/"; \
-	echo "Installed skills from $(LIGHTWELL_SKILLS_REPO)@$(LIGHTWELL_SKILLS_REF) into $(SKILLS_DIR)"
+# gh-skills then rh-skills. .NOTPARALLEL keeps the two trees from updating .cursor/skills together.
+skills: gh-skills rh-skills
+
+gh-skills:
+	$(VENDOR_SKILLS) gh \
+		--repo '$(GH_SKILLS_REPO)' \
+		--ref '$(GH_SKILLS_REF)' \
+		--src '$(GH_SKILLS_SRC)' \
+		--dest '$(SKILLS_DIR)' \
+		--peer-manifest '$(RH_SKILLS_MANIFEST)'
+
+rh-skills:
+	$(VENDOR_SKILLS) rh \
+		--repo '$(RH_SKILLS_REPO)' \
+		--ref '$(RH_SKILLS_REF)' \
+		--src '$(RH_SKILLS_SRC)' \
+		--dest '$(SKILLS_DIR)' \
+		--manifest '$(RH_SKILLS_MANIFEST)' \
+		--fetch-script '$(RH_FETCH_SCRIPT)'

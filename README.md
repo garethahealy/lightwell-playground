@@ -40,7 +40,7 @@ Lightwell catalog host rules are configured in the Renovate app:
 
 ## AI skills
 
-Skills live in [garethahealy/lightwell-skills](https://github.com/garethahealy/lightwell-skills) (`plugins/lightwell/skills`). This repo copies them into gitignored `.cursor/skills`.
+GitHub skills live in [garethahealy/lightwell-skills](https://github.com/garethahealy/lightwell-skills) (`plugins/lightwell/skills`). Red Hat skills live in [lightwell-experience/lightwell-skills](https://github.com/lightwell-experience/lightwell-skills) (`.claude/skills`). This repo copies both into gitignored `.cursor/skills`.
 
 | Skill | What it does here |
 |---|---|
@@ -56,11 +56,11 @@ Skills live in [garethahealy/lightwell-skills](https://github.com/garethahealy/l
 make skills
 ```
 
-Optional ref: `make skills LIGHTWELL_SKILLS_REF=<branch-or-tag>`. Then **Developer: Reload Window**. Open **Customize → Skills** and confirm the five skills above.
+`make skills` runs `gh-skills`, then `rh-skills`. Optional refs: `make gh-skills GH_SKILLS_REF=<branch-or-tag>` and `make rh-skills RH_SKILLS_REF=<branch-or-tag>`. Then **Developer: Reload Window**. Open **Customize → Skills** and confirm the five skills above. `rh-skills` also installs `explain-version`, `network-api`, `pin-builds`, `remediation-changelog`, `stream-repositories`, and `triage-cve`, plus `scripts/fetch_lightwell_packages.py`.
 
 ### CI
 
-[Setup lightwell-skills](.github/actions/setup-lightwell-skills/action.yml) runs `make skills`. Skill workflows then run against this `pom.xml`. They pass all four Lightwell secrets. Upgrade Directs, Upgrade Transitives, Verify Attestations, and Verify SBOMs run on `workflow_dispatch` and on pushes to `main` that change `pom.xml`, `.m2/settings.xml`, the workflow, the setup action, or the `Makefile`. Verify Attestations and Verify SBOMs run `mvn clean install` first so the jars are in the local repository. Add OSV to Renovate PRs runs on pull requests opened by `renovate[bot]` and comments with `GH_TOKEN`.
+[Setup lightwell-skills](.github/actions/setup-lightwell-skills/action.yml) runs `make gh-skills`. Skill workflows then run against this `pom.xml`. They pass all four Lightwell secrets. Upgrade Directs, Upgrade Transitives, Verify Attestations, and Verify SBOMs run on `workflow_dispatch` and on pushes to `main` that change `pom.xml`, `.m2/settings.xml`, the workflow, the setup action, or the `Makefile`. Verify Attestations and Verify SBOMs run `mvn clean install` first so the jars are in the local repository. Add OSV to Renovate PRs runs on pull requests opened by `renovate[bot]` and comments with `GH_TOKEN`.
 
 Other workflows on every push and pull request:
 

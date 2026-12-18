@@ -1,5 +1,5 @@
 name: Setup lightwell-skills
-description: Run make skills and set LIGHTWELL_SKILLS
+description: Run make gh-skills and set LIGHTWELL_SKILLS
 
 inputs:
   ref:
@@ -14,10 +14,10 @@ runs:
       shell: bash
       run: |
         set -euo pipefail
-        make skills LIGHTWELL_SKILLS_REF="${{ inputs.ref }}"
+        make gh-skills GH_SKILLS_REF="${{ inputs.ref }}"
         skills="${GITHUB_WORKSPACE}/.cursor/skills"
         if [[ ! -d "${skills}" ]]; then
-          echo "make skills missing ${skills}" >&2
+          echo "make gh-skills missing ${skills}" >&2
           exit 1
         fi
         echo "LIGHTWELL_SKILLS=${skills}" >> "${GITHUB_ENV}"
